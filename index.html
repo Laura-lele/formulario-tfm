@@ -1,0 +1,1391 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cuestionario de Investigación · Consumo de Ultraprocesados y Ciclo Menstrual (UCM)</title>
+
+  <!-- =========================================================================
+       BLOQUE 1: LIBRERÍA OFICIAL DE SUPABASE (ÚNICO RECURSO EXTERNO)
+       Permite enviar de forma segura las respuestas a la tabla «registros»
+       utilizando únicamente la clave pública (anon / publishable).
+       ========================================================================= -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- =========================================================================
+       BLOQUE 2: ESTILOS VISUALES (CSS)
+       Diseño limpio, letra grande, alto contraste y botones amplios para que
+       resulte cómodo de leer y responder tanto en móvil como en ordenador.
+       ========================================================================= -->
+  <style>
+    :root {
+      --color-primario: #1d4ed8;
+      --color-primario-oscuro: #1e40af;
+      --color-fondo: #f4f6f9;
+      --color-tarjeta: #ffffff;
+      --color-texto: #1e293b;
+      --color-suave: #475569;
+      --color-borde: #cbd5e1;
+      --color-error-fondo: #fef2f2;
+      --color-error-borde: #dc2626;
+      --color-error-texto: #991b1b;
+      --color-aviso-fondo: #fffbeb;
+      --color-aviso-borde: #d97706;
+      --color-aviso-texto: #92400e;
+      --color-ok-fondo: #f0fdf4;
+      --color-ok-borde: #16a34a;
+      --color-ok-texto: #166534;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 18px;
+      line-height: 1.55;
+      color: var(--color-texto);
+      background-color: var(--color-fondo);
+    }
+
+    .contenedor {
+      max-width: 780px;
+      margin: 0 auto 48px auto;
+    }
+
+    .tarjeta {
+      background: var(--color-tarjeta);
+      border: 1px solid var(--color-borde);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+
+    h1 {
+      font-size: 1.45rem;
+      line-height: 1.3;
+      margin: 0 0 14px 0;
+      color: #0f172a;
+    }
+
+    h2 {
+      font-size: 1.2rem;
+      margin: 0 0 12px 0;
+      color: var(--color-primario-oscuro);
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 6px;
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      margin: 18px 0 6px 0;
+      color: #0f172a;
+    }
+
+    p {
+      margin: 0 0 14px 0;
+    }
+
+    .etiqueta-paso {
+      display: inline-block;
+      background: #dbeafe;
+      color: var(--color-primario-oscuro);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .oculto {
+      display: none !important;
+    }
+
+    .caja-codigo {
+      background: #eff6ff;
+      border: 2px dashed var(--color-primario);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      margin: 18px 0;
+    }
+
+    .codigo-texto {
+      display: block;
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: var(--color-primario-oscuro);
+      margin: 8px 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .pregunta {
+      padding: 16px 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .pregunta:last-child {
+      border-bottom: none;
+    }
+
+    .pregunta.condicional {
+      background: #f8fafc;
+      border-left: 4px solid var(--color-primario);
+      padding: 16px;
+      border-radius: 8px;
+      margin: 8px 0;
+    }
+
+    .pregunta-titulo {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: #0f172a;
+    }
+
+    .obligatorio {
+      color: #dc2626;
+      font-weight: 700;
+      margin-left: 4px;
+    }
+
+    .ayuda {
+      display: block;
+      font-size: 0.92rem;
+      color: var(--color-suave);
+      margin-top: 6px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select {
+      width: 100%;
+      max-width: 340px;
+      min-height: 48px;
+      padding: 10px 14px;
+      font-size: 1rem;
+      color: var(--color-texto);
+      background: #ffffff;
+      border: 1.5px solid var(--color-borde);
+      border-radius: 10px;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--color-primario);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+    }
+
+    .grupo-opciones {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .opcion-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--color-borde);
+      border-radius: 10px;
+      background: #ffffff;
+      cursor: pointer;
+      min-height: 48px;
+    }
+
+    .opcion-item:hover {
+      border-color: var(--color-primario);
+      background: #f8fafc;
+    }
+
+    .opcion-item input[type="radio"],
+    .opcion-item input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      flex-shrink: 0;
+      accent-color: var(--color-primario);
+    }
+
+    .escala-eva {
+      display: grid;
+      grid-template-columns: repeat(11, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 600px) {
+      .escala-eva {
+        grid-template-columns: repeat(6, 1fr);
+      }
+    }
+
+    .eva-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 4px;
+      border: 1.5px solid var(--color-borde);
+      border-radius: 8px;
+      background: #ffffff;
+      cursor: pointer;
+      font-weight: 600;
+      min-height: 48px;
+    }
+
+    .eva-btn input {
+      margin-bottom: 4px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--color-primario);
+    }
+
+    .alerta {
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin-top: 12px;
+      font-size: 0.96rem;
+    }
+
+    .alerta-error {
+      background: var(--color-error-fondo);
+      border: 1.5px solid var(--color-error-borde);
+      color: var(--color-error-texto);
+    }
+
+    .alerta-aviso {
+      background: var(--color-aviso-fondo);
+      border: 1.5px solid var(--color-aviso-borde);
+      color: var(--color-aviso-texto);
+    }
+
+    .alerta-ok {
+      background: var(--color-ok-fondo);
+      border: 1.5px solid var(--color-ok-borde);
+      color: var(--color-ok-texto);
+    }
+
+    .error-campo {
+      color: var(--color-error-texto);
+      font-weight: 600;
+      font-size: 0.94rem;
+      margin-top: 8px;
+      display: block;
+    }
+
+    .pregunta.con-error {
+      background: #fff8f8;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--color-error-borde);
+    }
+
+    .boton {
+      display: inline-block;
+      width: 100%;
+      min-height: 54px;
+      padding: 14px 20px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: var(--color-primario);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      margin-top: 16px;
+    }
+
+    .boton:hover:not(:disabled) {
+      background: var(--color-primario-oscuro);
+    }
+
+    .boton:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .barra-estado {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="contenedor">
+
+    <!-- =======================================================================
+         PANTALLA 1 · HOJA DE INFORMACIÓN Y CONSENTIMIENTO INFORMADO
+         Muestra el texto informativo íntegro y exige aceptar expresamente
+         antes de habilitar el acceso al código y a las preguntas.
+         ======================================================================= -->
+    <section id="pantalla-1" class="tarjeta">
+      <span class="etiqueta-paso">Paso 1 de 3 · Información y consentimiento</span>
+      <h1>HOJA DE INFORMACIÓN Y CONSENTIMIENTO INFORMADO</h1>
+
+      <p><strong>Título del estudio:</strong> Consumo de alimentos ultraprocesados y alteraciones del ciclo menstrual en estudiantes universitarias: estudio observacional (enmarcado en el proyecto <em>Análisis de la influencia de los estilos de vida alimentarios y los hábitos digitales con la presencia de alteraciones menstruales en estudiantes universitarias</em>, aprobado por el CEIm del Hospital Universitario Clínico San Carlos).</p>
+
+      <h3>¿Para qué y qué datos se recogen?</h3>
+      <p>El objetivo es analizar la relación entre el consumo de alimentos ultraprocesados y la presencia e intensidad de la dismenorrea y el síndrome premenstrual (SPM) en mujeres de 18 a 21 años matriculadas en los Grados de Enfermería, Fisioterapia o Podología de la Universidad Complutense de Madrid (UCM) que hayan tenido la menstruación en los últimos 6 meses, con el fin de orientar futuras estrategias preventivas y de educación nutricional. Para ello se recogerán, mediante este cuestionario online, datos sociodemográficos básicos, hábitos generales de salud, historia reproductiva y dolor menstrual, sintomatología premenstrual y frecuencia de consumo de alimentos. <strong>No se solicita tu nombre, apellidos, teléfono, número de historia ni dirección de correo electrónico.</strong></p>
+
+      <h3>Voluntariedad y cómo retirarse</h3>
+      <p>Tu participación es totalmente voluntaria y no conlleva riesgos físicos ni emocionales, ni compensación económica. Participar o negarse no tendrá ninguna repercusión en tus calificaciones ni en tu relación con el profesorado. Al tratarse de un cuestionario anónimo desde su origen sin datos identificativos, puedes retirarte libremente abandonando la página antes de pulsar «Enviar»; una vez enviadas las respuestas no será posible identificar ni eliminar un registro individual.</p>
+
+      <h3>Protección de datos y contacto del equipo</h3>
+      <p>Tus respuestas se tratarán de forma confidencial conforme a la Ley Orgánica 3/2018 de Protección de Datos Personales y garantía de los derechos digitales (LOPDGDD), se utilizarán exclusivamente con fines de investigación y los resultados se difundirán únicamente de forma agregada. Para cualquier duda sobre el estudio puedes contactar con la Investigadora Principal, Marta Mª Hernández Martín (martamah@ucm.es), o con las co-investigadoras María Teresa Ramírez López (mt.ramirez@ucm.es), Isabel Guerra Llamas (mariaigu@ucm.es) y Laura Espada Benito (lespad02@ucm.es).</p>
+
+      <div class="pregunta" id="bloque-consentimiento">
+        <span class="pregunta-titulo">Consentimiento: He leído la hoja de información al participante y acepto participar en el estudio.<span class="obligatorio">*</span></span>
+        <div class="grupo-opciones">
+          <label class="opcion-item">
+            <input type="radio" name="consentimiento_radio" value="1">
+            <span><strong>Sí, acepto</strong> participar en el estudio</span>
+          </label>
+          <label class="opcion-item">
+            <input type="radio" name="consentimiento_radio" value="0">
+            <span><strong>No, no acepto</strong> participar</span>
+          </label>
+        </div>
+        <span id="error-consentimiento" class="error-campo oculto"></span>
+      </div>
+
+      <button type="button" id="btn-continuar-p1" class="boton">Continuar</button>
+    </section>
+
+    <!-- =======================================================================
+         PANTALLA DE SALIDA SI NO SE ACEPTA EL CONSENTIMIENTO (V3 = 0)
+         ======================================================================= -->
+    <section id="pantalla-rechazo" class="tarjeta oculto">
+      <h1>Participación no aceptada</h1>
+      <p>Has indicado que <strong>no aceptas</strong> participar en el estudio. El proceso ha finalizado y <strong>no se ha registrado ningún dato</strong>.</p>
+      <p>Muchas gracias por tu tiempo. Ya puedes cerrar esta ventana.</p>
+    </section>
+
+    <!-- =======================================================================
+         PANTALLA 2 · CÓDIGO ANÓNIMO DEL PARTICIPANTE (V1)
+         Generado automáticamente al azar sin recoger datos identificativos.
+         ======================================================================= -->
+    <section id="pantalla-2" class="tarjeta oculto">
+      <span class="etiqueta-paso">Paso 2 de 3 · Código de participación</span>
+      <h1>Tu código anónimo de participante</h1>
+      <p>Para garantizar el anonimato desde el origen, la aplicación ha generado al azar el siguiente código único para tu cuestionario. No se guarda ninguna tabla de equivalencias ni ningún dato que permita identificarte.</p>
+
+      <div class="caja-codigo">
+        <span>Anota o conserva este código si lo deseas:</span>
+        <strong id="codigo-pantalla-2" class="codigo-texto">TFM-0000</strong>
+        <span class="ayuda">Sin espacios · Identificador anónimo del registro</span>
+      </div>
+
+      <p>El cuestionario consta de 40 preguntas breves y se completa en unos 10–15 minutos. Los campos marcados con <span class="obligatorio">*</span> son obligatorios.</p>
+
+      <button type="button" id="btn-continuar-p2" class="boton">Comenzar cuestionario</button>
+    </section>
+
+    <!-- =======================================================================
+         PANTALLA 3 · CUESTIONARIO COMPLETO (VARIABLES V1 A V40)
+         Mantiene exactamente los nombres de columna de la tabla «registros».
+         ======================================================================= -->
+    <section id="pantalla-3" class="oculto">
+      <div class="barra-estado">
+        <span><strong>Código asignado (V1):</strong> <span id="codigo-barra"></span></span>
+        <span><strong>Consentimiento (V3):</strong> Aceptado</span>
+      </div>
+
+      <form id="formulario-estudio" novalidate>
+
+        <!-- BLOQUE A: METADATOS Y DATOS SOCIODEMOGRÁFICOS (V2, V4 - V6) -->
+        <div class="tarjeta">
+          <span class="etiqueta-paso">Paso 3 de 3 · Cuestionario</span>
+          <h2>1. Datos de envío y sociodemográficos</h2>
+
+          <!-- V2: fecha_respuesta -->
+          <div class="pregunta" id="wrap-fecha_respuesta">
+            <label class="pregunta-titulo" for="fecha_respuesta">Fecha de envío del cuestionario:<span class="obligatorio">*</span></label>
+            <input type="date" id="fecha_respuesta" name="fecha_respuesta" min="2026-04-01" max="2026-12-31" required>
+            <span class="ayuda">Formato AAAA-MM-DD (periodo del estudio: abril a diciembre de 2026; no futura).</span>
+            <span id="err-fecha_respuesta" class="error-campo oculto"></span>
+          </div>
+
+          <!-- V4: edad -->
+          <div class="pregunta" id="wrap-edad">
+            <label class="pregunta-titulo" for="edad">Edad (en años):<span class="obligatorio">*</span></label>
+            <input type="number" id="edad" name="edad" min="18" max="21" step="1" inputmode="numeric" placeholder="Ej. 19" required>
+            <span class="ayuda">Número entero entre 18 y 21 años (sin decimales).</span>
+            <span id="err-edad" class="error-campo oculto"></span>
+          </div>
+
+          <!-- V5: grado -->
+          <div class="pregunta" id="wrap-grado">
+            <span class="pregunta-titulo">Estudios que estás cursando:<span class="obligatorio">*</span></span>
+            <div class="grupo-opciones">
+              <label class="opcion-item"><input type="radio" name="grado" value="1"><span>1. Enfermería</span></label>
+              <label class="opcion-item"><input type="radio" name="grado" value="2"><span>2. Fisioterapia</span></label>
+              <label class="opcion-item"><input type="radio" name="grado" value="3"><span>3. Podología</span></label>
+            </div>
+            <span id="err-grado" class="error-campo oculto"></span>
+          </div>
+
+          <!-- V6: dias_ultima_regla -->
+          <div class="pregunta" id="wrap-dias_ultima_regla">
+            <label class="pregunta-titulo" for="dias_ultima_regla">¿Cuántos días hace hoy de tu última menstruación?<span class="obligatorio">*</span></label>
+            <input type="number" id="dias_ultima_regla" name="dias_ultima_regla" min="0" max="999" step="1" inputmode="numeric" placeholder="Ej. 14" required>
+            <span class="ayuda">Indica el número aproximado de días (entero entre 0 y 999; criterio de inclusión: ≤ 180 días).</span>
+            <div id="aviso-dias_ultima_regla" class="alerta alerta-aviso oculto">Has indicado más de 180 días (más de 6 meses desde la última menstruación). Puedes continuar enviando el cuestionario, aunque este dato se tendrá en cuenta en los criterios de inclusión del análisis.</div>
+            <span id="err-dias_ultima_regla" class="error-campo oculto"></span>
+          </div>
+        </div>
+
+        <!-- BLOQUE B: DATOS DE SALUD GENERAL Y HÁBITOS (V7 - V15) -->
+        <div class="tarjeta">
+          <h2>2. Datos de salud general y hábitos</h2>
+
+          <!-- V7: peso_kg -->
+          <div class="pregunta" id="wrap-peso_kg">
+            <label class="pregunta-titulo" for="peso_kg">Indica tu peso (kg):<span class="obligatorio">*</span></label>
+            <input type="text" id="peso_kg" name="peso_kg" inputmode="decimal" placeholder="Ej. 58.5" required>
+            <span class="ayuda">Entre 30.0 y 200.0 kg (admite hasta 1 decimal).</span>
+            <span id="err-peso_kg" class="error-campo oculto"></span>
+          </div>
+
+          <!-- V8: talla_cm -->
+          <div class="pregunta" id="wrap-talla_cm">
+            <label class="pregunta-titulo" for="talla_cm">Indica tu talla (cm):<span class="obligatorio">*</span></label>
+            <input type="number" id="talla_cm" name="talla_cm" step="any" inputmode="numeric" placeholder="Ej. 165" required>
+            <span class="ayuda">Introduce tu altura en centímetros (entero entre 120 y 210 cm, por ejemplo 165).</span>
+            <span id="err-talla_cm" class="error-campo oculto"></span>
+          </div>
+
+          <!-- V9: horas_sueno -->
+          <div class="pregunta" id="wrap-horas_sueno">
+            <label class="pregunta-titulo" for="horas_sueno">¿Cuántas horas sueles dormir por la noche? (Número de horas):<span class="obligatorio">*</span></label>
+            <input type="text" id="horas_sueno" name="horas_sueno" inputmode="decimal" placeholder="Ej. 7.5" required>
+            <span class="ayuda">Entre 0.0 y 16.0 horas (hasta 1 decimal).</span>
+            <div id="aviso-horas_sueno" class="alerta alerta-aviso oculto">Valor poco habitual (menos de 3.0 o más de 12.0 horas). Por favor, comprueba que sea correcto antes de enviar.</div>
+            <span id="err-horas_sueno" class="error-campo oculto"></span>
+          </div>
+
+          <!-- V10: actividad_fisica -->
+          <div class="pregunta" id="wrap-actividad_fisica">
+            <span class="pregunta-titulo">Indica la frecuencia con la que realizas ejercicio físico (caminar de forma vigorosa más de 8000 pasos al día, actividades deportivas) a la semana:<span class="obligatorio">*</span></span>
+            <div class="grupo-opciones">
+              <label class="opcion-item"><input type="radio" name="actividad_fisica" value="0"><span>0. No realizo actividad física</span></label>
+              <label class="opcion-item"><input type="radio" name="actividad_fisica" value="1"><span>1. Ocasional (menos de 2 veces por semana)</span></label>
+              <label class="opcion-item"><input type="radio" name="actividad_fisica" value="2"><span>2. Dos a tres veces por semana</span></label>
+              <label class="opcion-item"><input type="radio" name="actividad_fisica" value="3"><span>3. Cuatro veces o más por semana</span></label>
+            </div>
+            <span id="err-actividad_fisica" class="error-campo oculto"></span>
+          </div>
+
+          <!-- V11: control_estres -->
+          <div class="pregunta" id="wrap-control_estres">
+            <span class="pregunta-titulo">¿Empleas alguna técnica para controlar el estrés?<span class="obligatorio">*</span></span>
+            <div class="grupo-opciones">
+              <label class="opcion-item"><input type="radio" name="control_estres" value="1"><span>1. Sí</span></label>
+              <label class="opcion-item"><input type="radio" name="control_estres" value="2"><span>2. No</span></label>
+              <label class="opcion-item"><input type="radio" name="control_estres" value="3"><span>3. No sabe / No contesta</span></label>
+            </div>
+            <span id="err-control_estres" class="error-campo oculto"></span>
+          </div>
+
+          <!-- V12: trast_salud_mental -->
+          <div class="pregunta" id="wrap-trast_salud_mental">
+            <span class="pregunta-titulo">¿Padeces o has padecido algún trastorno de salud mental que requiere o ha requerido tratamiento médico o psicológico?<span class="obligatorio">*</span></span>
+            <div class="grupo-opciones">
+              <label class="opcion-item"><input type="radio" name="trast_salud_mental" value="1"><span>1. Sí</span></label>
+              <label class="opcion-item"><input type="radio" name="trast_salud_mental" value="2"><span>2. No</span></label>
+              <label class="opcion-item"><input type="radio" name="trast_salud_mental" value="3"><span>3. No sabe / No contesta</span></label>
+            </div>
+            <span id="err-trast_salud_mental" class="error-campo oculto"></span>
+          </div>
+
+          <!-- V13: tipo_salud_mental (condicional: solo si V12 = 1) -->
+          <div class="pregunta condicional oculto" id="wrap-tipo_salud_mental">
+            <span class="pregunta-titulo">En caso afirmativo, especificar (señala las que consideres afirmativas):</span>
+            <div class="grupo-opciones">
+              <label class="opcion-item"><input type="checkbox" id="tipo_salud_mental_1_ansiedad"><span>1. Ansiedad</span></label>
+              <label class="opcion-item"><input type="checkbox" id="tipo_salud_mental_2_depresion"><span>2. Depresión</span></label>
+              <label class="opcion-item"><input type="checkbox" id="tipo_salud_mental_3_tca"><span>3. Trastorno de la conducta alimentaria (TCA)</span></label>
+              <label class="opcion-item"><input type="checkbox" id="tipo_salud_mental_4_otro"><span>4. Otro</span></label>
+            </div>
+          </div>
+
+          <!-- V14: trast_medico -->
+          <div class="pregunta" id="wrap-trast_medico">
+            <span class="pregunta-titulo">¿Padeces o te han diagnosticado algún trastorno médico?<span class="obligatorio">*</span></span>
+            <div class="grupo-opciones">
+              <label class="opcion-item"><input type="radio" name="trast_medico" value="1"><span>1. Sí</span></label>
+              <label class="opcion-item"><input type="radio" name="trast_medico" value="2"><span>2. No</span></label>
+              <label class="opcion-item"><input type="radio" name="trast_medico" value="3"><span>3. No sabe / No contesta</span></label>
+            </div>
+            <span id="err-trast_medico" class="error-campo oculto"></span>
+          </div>
+
+          <!-- V15: tipo_trast_medico (condicional: solo si V14 = 1) -->
+          <div class="pregunta condicional oculto" id="wrap-tipo_trast_medico">
+            <span class="pregunta-titulo">En caso afirmativo, especificar (señala las que consideres afirmativas):</span>
+            <div class="grupo-opciones">
+              <label class="opcion-item"><input type="checkbox" id="tipo_trast_medico_1_endometriosis"><span>1. Endometriosis</span></label>
+              <label class="opcion-item"><input type="checkbox" id="tipo_trast_medico_2_sop"><span>2. Síndrome de ovario poliquístico</span></label>
+              <label class="opcion-item"><input type="checkbox" id="tipo_trast_medico_3_quistes_ovaricos"><span>3. Quistes ováricos</span></label>
+              <label class="opcion-item"><input type="checkbox" id="tipo_trast_medico_4_miomas"><span>4. Miomas</span></label>
+              <label class="opcion-item"><input type="checkbox" id="tipo_trast_medico_5_hipertension"><span>5. Hipertensión</span></label>
+              <label class="opcion-item"><input type="checkbox" id="tipo_trast_medico_6_diabetes"><span>6. Diabetes</span></label>
+              <label class="opcion-item"><input type="checkbox" id="tipo_trast_medico_7_dislipemia"><span>7. Dislipemia</span></label>
+              <label class="opcion-item"><input type="checkbox" id="tipo_trast_medico_8_otro"><span>8. Otro</span></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- BLOQUE C: SALUD SEXUAL Y REPRODUCTIVA Y SÍNTOMAS MENSTRUALES (V16 - V23) -->
+        <div class="tarjeta">
+          <h2>3. Salud sexual, reproductiva y síntomas menstruales</h2>
+
+          <!-- V16: uso_anticonceptivo -->
+          <div class="pregunta" id="wrap-uso_anticonceptivo">
+            <span class="pregunta-titulo">¿Utilizas algún método anticonceptivo?<span class="obligatorio">*</span></span>
+            <div class="grupo-opciones">
+              <label class="opcion-item"><input type="radio" name="uso_anticonceptivo" value="1"><span>1. Sí</span></label>
+              <label class="opcion-item"><input type="radio" name="uso_anticonceptivo" value="2"><span>2. No</span></label>
+              <label class="opcion-item"><input type="radio" name="uso_anticonceptivo" value="3"><span>3. No sabe / No contesta</span></label>
+            </div>
+            <span id="err-uso_anticonceptivo" class="error-campo oculto"></span>
+          </div>
+
+          <!-- V17: tipo_anticonceptivo (condicional: solo si V16 = 1) -->
+          <div class="pregunta condicional oculto" id="wrap-tipo_anticonceptivo">
+            <span class="pregunta-titulo">En caso afirmativo, señala qué método (si usas doble método, prioriza el hormonal o DIU):</span>
+            <div class="grupo-opciones">
+              <label class="opcion-item"><input type="radio" name="tipo_anticonceptivo" value="1"><span>1. Preservativo</span></label>
+              <label class="opcion-item"><input type="radio" name="tipo_anticonceptivo" value="2"><span>2. Píldora anticonceptiva</span></label>
+              <label class="opcion-item"><input type="radio" name="tipo_anticonceptivo" value="3"><span>3. Anillo vaginal</span></label>
+              <label class="opcion-item"><input type="radio" name="tipo_anticonceptivo" value="4"><span>4. Parche transdérmico</span></label>
+              <label class="opcion-item"><input type="radio" name="tipo_anticonceptivo" value="5"><span>5. DIU hormonal</span></label>
+              <label class="opcion-item"><input type="radio" name="tipo_anticonceptivo" value="6"><span>6. DIU de cobre</span></label>
+              <label class="opcion-item"><input type="radio" name="tipo_anticonceptivo" value="7"><span>7. Implante</span></label>
+              <label class="opcion-item"><input type="radio" name="tipo_anticonceptivo" value="8"><span>8. Otro</span></label>
+            </div>
+            <span id="err-tipo_anticonceptivo" class="error-campo oculto"></span>
+          </div>
+
+          <!-- V18: dismenorrea -->
+          <div class="pregunta" id="wrap-dismenorrea">
+            <span class="pregunta-titulo">¿Tienes dismenorrea? Entendiendo como tal dolor pélvico y/o lumbar que aparece antes y/o durante la menstruación.<span class="obligatorio">*</span></span>
+            <div class="grupo-opciones">
+              <label class="opcion-item"><input type="radio" name="dismenorrea" value="1"><span>1. Sí</span></label>
+              <label class="opcion-item"><input type="radio" name="dismenorrea" value="0"><span>0. No</span></label>
+            </div>
+            <span id="err-dismenorrea" class="error-campo oculto"></span>
+          </div>
+
+          <!-- V19: dismenorrea_eva (condicional: solo si V18 = 1) -->
+          <div class="pregunta condicional oculto" id="wrap-dismenorrea_eva">
+            <span class="pregunta-titulo">Si padeces dismenorrea: indica la intensidad de la misma en una escala del 0 a 10 (0 = mínimo dolor; 10 = máximo dolor):<span class="obligatorio">*</span></span>
+            <div class="escala-eva" id="escala-eva-opciones"></div>
+            <div id="aviso-dismenorrea_eva" class="alerta alerta-aviso oculto">Has indicado que padeces dismenorrea pero has marcado intensidad 0. Comprueba si deseas ajustar la puntuación.</div>
+            <span id="err-dismenorrea_eva" class="error-campo oculto"></span>
+          </div>
+
+          <!-- V20: dismenorrea_frec (condicional: solo si V18 = 1) -->
+          <div class="pregunta condicional oculto" id="wrap-dismenorrea_frec">
+            <span class="pregunta-titulo">Si la tienes, ¿con qué frecuencia?<span class="obligatorio">*</span></span>
+            <div class="grupo-opciones">
+              <label class="opcion-item"><input type="radio" name="dismenorrea_frec" value="1"><span>1. Ocasional</span></label>
+              <label class="opcion-item"><input type="radio" name="dismenorrea_frec" value="2"><span>2. Habitual (casi siempre)</span></label>
+            </div>
+            <span id="err-dismenorrea_frec" class="error-campo oculto"></span>
+          </div>
+
+          <!-- V21: sintomas_menstruales (opción múltiple -> 10 columnas booleanas) -->
+          <div class="pregunta" id="wrap-sintomas_menstruales">
+            <span class="pregunta-titulo">¿Se acompaña tu menstruación de los siguientes síntomas? Señala las opciones que consideres que se corresponden con tus síntomas:</span>
+            <span class="ayuda" style="margin-bottom:10px;">Si no presentas ninguno, deja todas las casillas sin marcar. En la opción «Otro» no se solicitan ni deben incluirse datos personales.</span>
+            <div class="grupo-opciones">
+              <label class="opcion-item"><input type="checkbox" id="sintomas_menstruales_1_mareo"><span>1. Mareo</span></label>
+              <label class="opcion-item"><input type="checkbox" id="sintomas_menstruales_2_hinchazon"><span>2. Hinchazón</span></label>
+              <label class="opcion-item"><input type="checkbox" id="sintomas_menstruales_3_dolor_cabeza"><span>3. Dolor de cabeza</span></label>
+              <label class="opcion-item"><input type="checkbox" id="sintomas_menstruales_4_nauseas_vomito"><span>4. Náuseas / vómito</span></label>
+              <label class="opcion-item"><input type="checkbox" id="sintomas_menstruales_5_deprimida"><span>5. Sensación de estar deprimida</span></label>
+              <label class="opcion-item"><input type="checkbox" id="sintomas_menstruales_6_irritabilidad"><span>6. Irritabilidad</span></label>
+              <label class="opcion-item"><input type="checkbox" id="sintomas_menstruales_7_diarrea"><span>7. Diarrea</span></label>
+              <label class="opcion-item"><input type="checkbox" id="sintomas_menstruales_8_alteracion_sueno"><span>8. Alteración del sueño</span></label>
+              <label class="opcion-item"><input type="checkbox" id="sintomas_menstruales_9_cansancio_fatiga"><span>9. Cansancio o fatiga</span></label>
+              <label class="opcion-item"><input type="checkbox" id="sintomas_menstruales_10_otro"><span>10. Otro</span></label>
+            </div>
+          </div>
+
+          <!-- V22: sintomas_limitan -->
+          <div class="pregunta" id="wrap-sintomas_limitan">
+            <span class="pregunta-titulo">¿Sientes que alguno de estos síntomas que acompañan a la regla (dismenorrea y/u otros síntomas descritos en la pregunta anterior) te limitan en tus actividades diarias (acudir a clase, acudir a prácticas, concentrarse, realizar deporte...)?<span class="obligatorio">*</span></span>
+            <div class="grupo-opciones">
+              <label class="opcion-item"><input type="radio" name="sintomas_limitan" value="1"><span>1. Sí</span></label>
+              <label class="opcion-item"><input type="radio" name="sintomas_limitan" value="0"><span>0. No</span></label>
+            </div>
+            <span id="err-sintomas_limitan" class="error-campo oculto"></span>
+          </div>
+
+          <!-- V23: uso_analgesicos -->
+          <div class="pregunta" id="wrap-uso_analgesicos">
+            <span class="pregunta-titulo">¿Usas analgésico para aliviar tus síntomas menstruales?<span class="obligatorio">*</span></span>
+            <div class="grupo-opciones">
+              <label class="opcion-item"><input type="radio" name="uso_analgesicos" value="0"><span>0. No</span></label>
+              <label class="opcion-item"><input type="radio" name="uso_analgesicos" value="1"><span>1. Sí, me automedico</span></label>
+              <label class="opcion-item"><input type="radio" name="uso_analgesicos" value="2"><span>2. Sí, con prescripción</span></label>
+            </div>
+            <span id="err-uso_analgesicos" class="error-campo oculto"></span>
+          </div>
+        </div>
+
+        <!-- BLOQUE D: SÍNTOMAS PREMENSTRUALES · PSST (V24 - V26) -->
+        <div class="tarjeta">
+          <h2>4. Síntomas premenstruales (Cuestionario PSST · Habitualmente)</h2>
+          <p class="ayuda">Responde pensando en cómo te encuentras habitualmente en los <strong>5 días previos a la regla</strong>.</p>
+
+          <!-- V24: psst_irritable_hab -->
+          <div class="pregunta" id="wrap-psst_irritable_hab">
+            <span class="pregunta-titulo">En los 5 días previos a la regla (Habitualmente): te sientes irritable, enfadada.<span class="obligatorio">*</span></span>
+            <div class="grupo-opciones">
+              <label class="opcion-item"><input type="radio" name="psst_irritable_hab" value="1"><span>1. No</span></label>
+              <label class="opcion-item"><input type="radio" name="psst_irritable_hab" value="2"><span>2. Poco</span></label>
+              <label class="opcion-item"><input type="radio" name="psst_irritable_hab" value="3"><span>3. Bastante</span></label>
+              <label class="opcion-item"><input type="radio" name="psst_irritable_hab" value="4"><span>4. Mucho</span></label>
+            </div>
+            <span id="err-psst_irritable_hab" class="error-campo oculto"></span>
+          </div>
+
+          <!-- V25: psst_concentracion_hab -->
+          <div class="pregunta" id="wrap-psst_concentracion_hab">
+            <span class="pregunta-titulo">En los 5 días previos a la regla (Habitualmente): tienes más dificultad para concentrarte.<span class="obligatorio">*</span></span>
+            <div class="grupo-opciones">
+              <label class="opcion-item"><input type="radio" name="psst_concentracion_hab" value="1"><span>1. No</span></label>
+              <label class="opcion-item"><input type="radio" name="psst_concentracion_hab" value="2"><span>2. Poco</span></label>
+              <label class="opcion-item"><input type="radio" name="psst_concentracion_hab" value="3"><span>3. Bastante</span></label>
+              <label class="opcion-item"><input type="radio" name="psst_concentracion_hab" value="4"><span>4. Mucho</span></label>
+            </div>
+            <span id="err-psst_concentracion_hab" class="error-campo oculto"></span>
+          </div>
+
+          <!-- V26: psst_interf_acad_hab -->
+          <div class="pregunta" id="wrap-psst_interf_acad_hab">
+            <span class="pregunta-titulo">En los 5 días previos a la regla (Habitualmente): ¿alguno de los problemas anteriores interfirió con tu rendimiento laboral o académico?<span class="obligatorio">*</span></span>
+            <div class="grupo-opciones">
+              <label class="opcion-item"><input type="radio" name="psst_interf_acad_hab" value="1"><span>1. No</span></label>
+              <label class="opcion-item"><input type="radio" name="psst_interf_acad_hab" value="2"><span>2. Poco</span></label>
+              <label class="opcion-item"><input type="radio" name="psst_interf_acad_hab" value="3"><span>3. Bastante</span></label>
+              <label class="opcion-item"><input type="radio" name="psst_interf_acad_hab" value="4"><span>4. Mucho</span></label>
+            </div>
+            <span id="err-psst_interf_acad_hab" class="error-campo oculto"></span>
+          </div>
+        </div>
+
+        <!-- BLOQUE E: CONSUMO DE ALIMENTOS ULTRAPROCESADOS · sQ-HPF (V27 - V40) -->
+        <div class="tarjeta">
+          <h2>5. Frecuencia de consumo de alimentos (Cuestionario sQ-HPF)</h2>
+          <p class="ayuda">Fíjate en la unidad temporal indicada en mayúsculas en cada pregunta (EN UNA SEMANA, EN UN MES o EN UN DÍA).</p>
+
+          <!-- V27: sqhpf_lacteos_grasos -->
+          <div class="pregunta" id="wrap-sqhpf_lacteos_grasos">
+            <span class="pregunta-titulo">¿Con qué frecuencia consumes EN UNA SEMANA productos lácteos grasos (nata, queso curado o semicurado, quesitos en porciones, queso de untar)?<span class="obligatorio">*</span></span>
+            <div class="grupo-opciones">
+              <label class="opcion-item"><input type="radio" name="sqhpf_lacteos_grasos" value="0"><span>0. No consumo productos lácteos grasos</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_lacteos_grasos" value="1"><span>1. 1 vez a la semana</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_lacteos_grasos" value="2"><span>2. 2 veces a la semana</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_lacteos_grasos" value="3"><span>3. Más de 2 veces a la semana</span></label>
+            </div>
+            <span id="err-sqhpf_lacteos_grasos" class="error-campo oculto"></span>
+          </div>
+
+          <!-- V28: sqhpf_lacteos_azuc -->
+          <div class="pregunta" id="wrap-sqhpf_lacteos_azuc">
+            <span class="pregunta-titulo">¿Con qué frecuencia EN UN MES consumes productos lácteos azucarados (leche condensada, batidos industriales, yogures azucarados, «Petit Suisse», flan/natillas/«pudding» industriales)?<span class="obligatorio">*</span></span>
+            <div class="grupo-opciones">
+              <label class="opcion-item"><input type="radio" name="sqhpf_lacteos_azuc" value="0"><span>0. No consumo productos lácteos azucarados</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_lacteos_azuc" value="1"><span>1. 1 vez al mes</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_lacteos_azuc" value="2"><span>2. 2 veces al mes</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_lacteos_azuc" value="3"><span>3. 3 veces al mes</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_lacteos_azuc" value="4"><span>4. Más de 3 veces al mes</span></label>
+            </div>
+            <span id="err-sqhpf_lacteos_azuc" class="error-campo oculto"></span>
+          </div>
+
+          <!-- V29: sqhpf_carnes_curadas -->
+          <div class="pregunta" id="wrap-sqhpf_carnes_curadas">
+            <span class="pregunta-titulo">¿Con qué frecuencia EN UN DÍA consumes carnes curadas (jamón serrano, jamón cocido tipo York, paté, bacon, embutidos curados tipo lomo/chorizo, carne grasa)?<span class="obligatorio">*</span></span>
+            <div class="grupo-opciones">
+              <label class="opcion-item"><input type="radio" name="sqhpf_carnes_curadas" value="0"><span>0. No consumo carnes curadas</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_carnes_curadas" value="1"><span>1. 1 vez al día</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_carnes_curadas" value="2"><span>2. Más de 1 vez al día</span></label>
+            </div>
+            <span id="err-sqhpf_carnes_curadas" class="error-campo oculto"></span>
+          </div>
+
+          <!-- V30: sqhpf_prod_grasos -->
+          <div class="pregunta" id="wrap-sqhpf_prod_grasos">
+            <span class="pregunta-titulo">¿Con qué frecuencia EN UN MES consumes productos grasos (mantequilla, margarina, manteca animal)?<span class="obligatorio">*</span></span>
+            <div class="grupo-opciones">
+              <label class="opcion-item"><input type="radio" name="sqhpf_prod_grasos" value="0"><span>0. No consumo productos grasos</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_prod_grasos" value="1"><span>1. 1 vez al mes</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_prod_grasos" value="2"><span>2. 2 veces al mes</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_prod_grasos" value="3"><span>3. 3 veces al mes</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_prod_grasos" value="4"><span>4. Más de 3 veces al mes</span></label>
+            </div>
+            <span id="err-sqhpf_prod_grasos" class="error-campo oculto"></span>
+          </div>
+
+          <!-- V31: sqhpf_alc_ferm -->
+          <div class="pregunta" id="wrap-sqhpf_alc_ferm">
+            <span class="pregunta-titulo">¿Con qué frecuencia EN UN DÍA consumes bebidas alcohólicas fermentadas (vino rosado/moscatel/tinto joven/tinto añejo/blanco, cava, cerveza)?<span class="obligatorio">*</span></span>
+            <div class="grupo-opciones">
+              <label class="opcion-item"><input type="radio" name="sqhpf_alc_ferm" value="0"><span>0. No consumo bebidas alcohólicas fermentadas</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_alc_ferm" value="1"><span>1. 1 vez al día</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_alc_ferm" value="2"><span>2. Más de 1 vez al día</span></label>
+            </div>
+            <span id="err-sqhpf_alc_ferm" class="error-campo oculto"></span>
+          </div>
+
+          <!-- V32: sqhpf_alc_dest -->
+          <div class="pregunta" id="wrap-sqhpf_alc_dest">
+            <span class="pregunta-titulo">¿Con qué frecuencia EN UN MES consumes bebidas alcohólicas destiladas (licores, anís, whisky, ginebra, vodka, coñac)?<span class="obligatorio">*</span></span>
+            <div class="grupo-opciones">
+              <label class="opcion-item"><input type="radio" name="sqhpf_alc_dest" value="0"><span>0. No consumo bebidas alcohólicas destiladas</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_alc_dest" value="1"><span>1. 1 vez al mes</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_alc_dest" value="2"><span>2. 2 veces al mes</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_alc_dest" value="3"><span>3. 3 veces al mes</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_alc_dest" value="4"><span>4. Más de 3 veces al mes</span></label>
+            </div>
+            <span id="err-sqhpf_alc_dest" class="error-campo oculto"></span>
+          </div>
+
+          <!-- V33: sqhpf_bebidas_azuc -->
+          <div class="pregunta" id="wrap-sqhpf_bebidas_azuc">
+            <span class="pregunta-titulo">¿Con qué frecuencia consumes EN UNA SEMANA bebidas azucaradas y/o edulcoradas (refrescos, refrescos light/zero, zumos embotellados, mosto)?<span class="obligatorio">*</span></span>
+            <div class="grupo-opciones">
+              <label class="opcion-item"><input type="radio" name="sqhpf_bebidas_azuc" value="0"><span>0. No consumo bebidas azucaradas y/o edulcoradas</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_bebidas_azuc" value="1"><span>1. 1 vez a la semana</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_bebidas_azuc" value="2"><span>2. 2 veces a la semana</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_bebidas_azuc" value="3"><span>3. Más de 2 veces a la semana</span></label>
+            </div>
+            <span id="err-sqhpf_bebidas_azuc" class="error-campo oculto"></span>
+          </div>
+
+          <!-- V34: sqhpf_dulces -->
+          <div class="pregunta" id="wrap-sqhpf_dulces">
+            <span class="pregunta-titulo">¿Con qué frecuencia consumes EN UN DÍA dulces (helados, frutas en almíbar o en sirope, galletas, galletas integrales, galletas de chocolate, miel, repostería casera, repostería industrial, donuts, magdalenas, tartas industriales, churros, bombones, cacao soluble, mazapán, turrón, pastas, mermeladas)?<span class="obligatorio">*</span></span>
+            <div class="grupo-opciones">
+              <label class="opcion-item"><input type="radio" name="sqhpf_dulces" value="0"><span>0. No consumo dulces</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_dulces" value="1"><span>1. 1 vez al día</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_dulces" value="2"><span>2. Más de 1 vez al día</span></label>
+            </div>
+            <span id="err-sqhpf_dulces" class="error-campo oculto"></span>
+          </div>
+
+          <!-- V35: sqhpf_snacks -->
+          <div class="pregunta" id="wrap-sqhpf_snacks">
+            <span class="pregunta-titulo">¿Con qué frecuencia consumes EN UN MES «snacks» o aperitivos industriales (patatas fritas y otros snacks de bolsa)?<span class="obligatorio">*</span></span>
+            <div class="grupo-opciones">
+              <label class="opcion-item"><input type="radio" name="sqhpf_snacks" value="0"><span>0. No consumo «snacks» o aperitivos industriales</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_snacks" value="1"><span>1. 1 vez al mes</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_snacks" value="2"><span>2. 2 veces al mes</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_snacks" value="3"><span>3. 3 veces al mes</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_snacks" value="4"><span>4. Más de 3 veces al mes</span></label>
+            </div>
+            <span id="err-sqhpf_snacks" class="error-campo oculto"></span>
+          </div>
+
+          <!-- V36: sqhpf_precocinados -->
+          <div class="pregunta" id="wrap-sqhpf_precocinados">
+            <span class="pregunta-titulo">¿Con qué frecuencia consumes EN UN MES productos precocinados (pizza, croquetas, sopas de sobre)?<span class="obligatorio">*</span></span>
+            <div class="grupo-opciones">
+              <label class="opcion-item"><input type="radio" name="sqhpf_precocinados" value="0"><span>0. No consumo productos precocinados</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_precocinados" value="1"><span>1. 1 vez al mes</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_precocinados" value="2"><span>2. 2 veces al mes</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_precocinados" value="3"><span>3. 3 veces al mes</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_precocinados" value="4"><span>4. Más de 3 veces al mes</span></label>
+            </div>
+            <span id="err-sqhpf_precocinados" class="error-campo oculto"></span>
+          </div>
+
+          <!-- V37: sqhpf_cereales_ref -->
+          <div class="pregunta" id="wrap-sqhpf_cereales_ref">
+            <span class="pregunta-titulo">¿Con qué frecuencia consumes EN UNA SEMANA cereales refinados (pan blanco, pan de molde, cereales de desayuno, pasta, arroz blanco)?<span class="obligatorio">*</span></span>
+            <div class="grupo-opciones">
+              <label class="opcion-item"><input type="radio" name="sqhpf_cereales_ref" value="0"><span>0. No consumo cereales refinados</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_cereales_ref" value="1"><span>1. 1 vez a la semana</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_cereales_ref" value="2"><span>2. 2 veces a la semana</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_cereales_ref" value="3"><span>3. Más de 2 veces a la semana</span></label>
+            </div>
+            <span id="err-sqhpf_cereales_ref" class="error-campo oculto"></span>
+          </div>
+
+          <!-- V38: sqhpf_salsas -->
+          <div class="pregunta" id="wrap-sqhpf_salsas">
+            <span class="pregunta-titulo">¿Con qué frecuencia consumes EN UNA SEMANA salsas (mostaza, mayonesa, salsa de tomate, Ketchup)?<span class="obligatorio">*</span></span>
+            <div class="grupo-opciones">
+              <label class="opcion-item"><input type="radio" name="sqhpf_salsas" value="0"><span>0. No consumo salsas</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_salsas" value="1"><span>1. 1 vez a la semana</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_salsas" value="2"><span>2. Más de 1 vez a la semana</span></label>
+            </div>
+            <span id="err-sqhpf_salsas" class="error-campo oculto"></span>
+          </div>
+
+          <!-- V39: sqhpf_aditivos -->
+          <div class="pregunta" id="wrap-sqhpf_aditivos">
+            <span class="pregunta-titulo">¿Con qué frecuencia consumes EN UN DÍA aditivos (azúcar, sal de mesa)?<span class="obligatorio">*</span></span>
+            <div class="grupo-opciones">
+              <label class="opcion-item"><input type="radio" name="sqhpf_aditivos" value="0"><span>0. No consumo ningún tipo de aditivo</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_aditivos" value="1"><span>1. 1 vez al día</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_aditivos" value="2"><span>2. 2 veces al día</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_aditivos" value="3"><span>3. 3 veces al día</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_aditivos" value="4"><span>4. Más de 3 veces al día</span></label>
+            </div>
+            <span id="err-sqhpf_aditivos" class="error-campo oculto"></span>
+          </div>
+
+          <!-- V40: sqhpf_fritos -->
+          <div class="pregunta" id="wrap-sqhpf_fritos">
+            <span class="pregunta-titulo">¿Con qué frecuencia consumes EN UNA SEMANA alimentos fritos (en casa o fuera de casa)?<span class="obligatorio">*</span></span>
+            <div class="grupo-opciones">
+              <label class="opcion-item"><input type="radio" name="sqhpf_fritos" value="0"><span>0. No consumo alimentos fritos</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_fritos" value="1"><span>1. 1 vez a la semana</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_fritos" value="2"><span>2. 2 veces a la semana</span></label>
+              <label class="opcion-item"><input type="radio" name="sqhpf_fritos" value="3"><span>3. Más de 2 veces a la semana</span></label>
+            </div>
+            <span id="err-sqhpf_fritos" class="error-campo oculto"></span>
+          </div>
+
+          <!-- Zona de mensajes globales de error o envío -->
+          <div id="mensaje-envio" class="alerta alerta-error oculto" role="alert"></div>
+
+          <button type="submit" id="btn-enviar" class="boton">Enviar respuestas</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- =======================================================================
+         PANTALLA FINAL · CONFIRMACIÓN DE REGISTRO GUARDADO
+         Oculta el formulario para impedir reenvíos duplicados y muestra el código.
+         ======================================================================= -->
+    <section id="pantalla-confirmacion" class="tarjeta oculto">
+      <div class="alerta alerta-ok">
+        <strong>Respuestas registradas correctamente.</strong> Muchas gracias por tu participación en este estudio de investigación.
+      </div>
+      <h1>Cuestionario completado</h1>
+      <p>Tus respuestas anónimas han quedado guardadas en la base de datos del estudio. No es necesario que realices ninguna otra acción ni vuelvas a enviar el formulario.</p>
+
+      <div class="caja-codigo">
+        <span>Tu código de participante (V1):</span>
+        <strong id="codigo-confirmacion" class="codigo-texto">TFM-0000</strong>
+        <span class="ayuda">Conserva este código si necesitas hacer referencia a tu participación.</span>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- =========================================================================
+       BLOQUE 3: LÓGICA DE NAVEGACIÓN, VALIDACIÓN Y ENVÍO A SUPABASE (JAVASCRIPT)
+       ========================================================================= -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. CREDENCIALES PÚBLICAS DE CONEXIÓN CON SUPABASE
+    // Sustituye los dos textos entre comillas por tu Project URL y tu clave
+    // pública (anon / publishable). NUNCA pongas aquí la clave service_role.
+    // -------------------------------------------------------------------------
+    const SUPABASE_URL = "https://xhfrcclklvonxeoycbfp.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_8DIwpaFrXEGGlDXlPE9gtg_nNwfc0be";
+
+    // Variables en memoria de la sesión actual (sin cookies ni almacenamiento local)
+    let codigoParticipante = "";
+    let formularioEnviado = false;
+
+    // -------------------------------------------------------------------------
+    // 2. FUNCIONES AUXILIARES DE GENERACIÓN DE CÓDIGO, FECHAS Y LECTURA
+    // -------------------------------------------------------------------------
+    function generarCodigoAleatorio() {
+      const numero = Math.floor(1000 + Math.random() * 9000);
+      return "TFM-" + numero;
+    }
+
+    function obtenerFechaHoyLocal() {
+      const hoy = new Date();
+      const anio = hoy.getFullYear();
+      const mes = String(hoy.getMonth() + 1).padStart(2, "0");
+      const dia = String(hoy.getDate()).padStart(2, "0");
+      return `${anio}-${mes}-${dia}`;
+    }
+
+    function obtenerRadioSeleccionado(nombre) {
+      const seleccionado = document.querySelector(`input[name="${nombre}"]:checked`);
+      return seleccionado ? seleccionado.value : null;
+    }
+
+    function normalizarDecimal(valorTexto) {
+      if (!valorTexto) return NaN;
+      const limpio = valorTexto.trim().replace(",", ".");
+      if (!/^\d+(\.\d+)?$/.test(limpio)) return NaN;
+      return Number(limpio);
+    }
+
+    function mostrarErrorCampo(idCampo, mensaje) {
+      const wrap = document.getElementById("wrap-" + idCampo);
+      const err = document.getElementById("err-" + idCampo);
+      if (wrap) wrap.classList.add("con-error");
+      if (err) {
+        err.textContent = mensaje;
+        err.classList.remove("oculto");
+      }
+    }
+
+    function limpiarErrores() {
+      document.querySelectorAll(".con-error").forEach(el => el.classList.remove("con-error"));
+      document.querySelectorAll(".error-campo").forEach(el => {
+        el.textContent = "";
+        el.classList.add("oculto");
+      });
+      const msgEnvio = document.getElementById("mensaje-envio");
+      msgEnvio.classList.add("oculto");
+      msgEnvio.textContent = "";
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. INICIALIZACIÓN DE CONTROLES DINÁMICOS Y PREGUNTAS FILTRO
+    // -------------------------------------------------------------------------
+    document.addEventListener("DOMContentLoaded", () => {
+      // Construir botones del 0 al 10 para la escala EVA de dismenorrea (V19)
+      const contenedorEva = document.getElementById("escala-eva-opciones");
+      for (let i = 0; i <= 10; i++) {
+        const label = document.createElement("label");
+        label.className = "eva-btn";
+        label.innerHTML = `<input type="radio" name="dismenorrea_eva" value="${i}"><span>${i}</span>`;
+        contenedorEva.appendChild(label);
+      }
+
+      // Establecer fecha por defecto en V2 (AAAA-MM-DD, no futura, dentro de 2026)
+      const hoy = obtenerFechaHoyLocal();
+      const inputFecha = document.getElementById("fecha_respuesta");
+      const maxFecha = hoy < "2026-12-31" ? hoy : "2026-12-31";
+      inputFecha.max = maxFecha;
+      if (hoy >= "2026-04-01" && hoy <= "2026-12-31") {
+        inputFecha.value = hoy;
+      }
+
+      // Pantalla 1: Control de consentimiento informado (V3)
+      document.getElementById("btn-continuar-p1").addEventListener("click", () => {
+        const eleccion = obtenerRadioSeleccionado("consentimiento_radio");
+        const errorConsent = document.getElementById("error-consentimiento");
+
+        if (eleccion === null) {
+          errorConsent.textContent = "Por favor, selecciona si aceptas o no participar en el estudio.";
+          errorConsent.classList.remove("oculto");
+          return;
+        }
+
+        errorConsent.classList.add("oculto");
+        document.getElementById("pantalla-1").classList.add("oculto");
+
+        if (eleccion === "0") {
+          document.getElementById("pantalla-rechazo").classList.remove("oculto");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+
+        // Consentimiento aceptado (1): generar código aleatorio V1 y pasar a Pantalla 2
+        codigoParticipante = generarCodigoAleatorio();
+        document.getElementById("codigo-pantalla-2").textContent = codigoParticipante;
+        document.getElementById("codigo-barra").textContent = codigoParticipante;
+        document.getElementById("pantalla-2").classList.remove("oculto");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      // Pantalla 2: Pasar al cuestionario (Pantalla 3)
+      document.getElementById("btn-continuar-p2").addEventListener("click", () => {
+        document.getElementById("pantalla-2").classList.add("oculto");
+        document.getElementById("pantalla-3").classList.remove("oculto");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      // Avisos informativos no bloqueantes en V6 (días última regla) y V9 (horas sueño)
+      document.getElementById("dias_ultima_regla").addEventListener("input", (e) => {
+        const val = Number(e.target.value);
+        const aviso = document.getElementById("aviso-dias_ultima_regla");
+        if (!isNaN(val) && val > 180 && val <= 999) {
+          aviso.classList.remove("oculto");
+        } else {
+          aviso.classList.add("oculto");
+        }
+      });
+
+      document.getElementById("horas_sueno").addEventListener("input", (e) => {
+        const val = normalizarDecimal(e.target.value);
+        const aviso = document.getElementById("aviso-horas_sueno");
+        if (!isNaN(val) && val >= 0 && val <= 16 && (val < 3.0 || val > 12.0)) {
+          aviso.classList.remove("oculto");
+        } else {
+          aviso.classList.add("oculto");
+        }
+      });
+
+      // Pregunta filtro V12 -> activa/oculta V13 (tipo_salud_mental)
+      document.querySelectorAll('input[name="trast_salud_mental"]').forEach(radio => {
+        radio.addEventListener("change", () => {
+          const bloque = document.getElementById("wrap-tipo_salud_mental");
+          if (radio.value === "1" && radio.checked) {
+            bloque.classList.remove("oculto");
+          } else {
+            bloque.classList.add("oculto");
+            bloque.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+          }
+        });
+      });
+
+      // Pregunta filtro V14 -> activa/oculta V15 (tipo_trast_medico)
+      document.querySelectorAll('input[name="trast_medico"]').forEach(radio => {
+        radio.addEventListener("change", () => {
+          const bloque = document.getElementById("wrap-tipo_trast_medico");
+          if (radio.value === "1" && radio.checked) {
+            bloque.classList.remove("oculto");
+          } else {
+            bloque.classList.add("oculto");
+            bloque.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+          }
+        });
+      });
+
+      // Pregunta filtro V16 -> activa/oculta V17 (tipo_anticonceptivo)
+      document.querySelectorAll('input[name="uso_anticonceptivo"]').forEach(radio => {
+        radio.addEventListener("change", () => {
+          const bloque = document.getElementById("wrap-tipo_anticonceptivo");
+          if (radio.value === "1" && radio.checked) {
+            bloque.classList.remove("oculto");
+          } else {
+            bloque.classList.add("oculto");
+            bloque.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+          }
+        });
+      });
+
+      // Pregunta filtro V18 -> activa/oculta V19 (EVA) y V20 (frecuencia)
+      document.querySelectorAll('input[name="dismenorrea"]').forEach(radio => {
+        radio.addEventListener("change", () => {
+          const bloqueEva = document.getElementById("wrap-dismenorrea_eva");
+          const bloqueFrec = document.getElementById("wrap-dismenorrea_frec");
+          if (radio.value === "1" && radio.checked) {
+            bloqueEva.classList.remove("oculto");
+            bloqueFrec.classList.remove("oculto");
+          } else {
+            bloqueEva.classList.add("oculto");
+            bloqueFrec.classList.add("oculto");
+            bloqueEva.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+            bloqueFrec.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+            document.getElementById("aviso-dismenorrea_eva").classList.add("oculto");
+          }
+        });
+      });
+
+      // Alerta de incoherencia si dismenorrea = 1 y dolor EVA = 0
+      contenedorEva.addEventListener("change", () => {
+        const eva = obtenerRadioSeleccionado("dismenorrea_eva");
+        const aviso = document.getElementById("aviso-dismenorrea_eva");
+        if (eva === "0") {
+          aviso.classList.remove("oculto");
+        } else {
+          aviso.classList.add("oculto");
+        }
+      });
+    });
+
+    // -------------------------------------------------------------------------
+    // 4. VALIDACIÓN COMPLETA Y ENVÍO A LA TABLA «registros» DE SUPABASE
+    // -------------------------------------------------------------------------
+    document.getElementById("formulario-estudio").addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      if (formularioEnviado) return;
+
+      limpiarErrores();
+      let hayErrores = false;
+
+      function registrarError(campo, texto) {
+        mostrarErrorCampo(campo, texto);
+        hayErrores = true;
+      }
+
+      // V2: fecha_respuesta
+      const fechaRespuesta = document.getElementById("fecha_respuesta").value;
+      const hoy = obtenerFechaHoyLocal();
+      if (!fechaRespuesta || !/^\d{4}-\d{2}-\d{2}$/.test(fechaRespuesta)) {
+        registrarError("fecha_respuesta", "Indica una fecha válida en formato AAAA-MM-DD.");
+      } else if (fechaRespuesta < "2026-04-01" || fechaRespuesta > "2026-12-31") {
+        registrarError("fecha_respuesta", "La fecha debe estar dentro del periodo del estudio (01/04/2026 a 31/12/2026).");
+      } else if (fechaRespuesta > hoy) {
+        registrarError("fecha_respuesta", "La fecha de envío no puede ser posterior al día de hoy.");
+      }
+
+      // V4: edad
+      const edadRaw = document.getElementById("edad").value.trim();
+      const edad = Number(edadRaw);
+      if (!edadRaw || !Number.isInteger(edad) || edad < 18 || edad > 21) {
+        registrarError("edad", "Introduce una edad entera entre 18 y 21 años.");
+      }
+
+      // V5: grado
+      const gradoRaw = obtenerRadioSeleccionado("grado");
+      if (!gradoRaw) registrarError("grado", "Selecciona los estudios que estás cursando.");
+
+      // V6: dias_ultima_regla
+      const diasRaw = document.getElementById("dias_ultima_regla").value.trim();
+      const diasUltimaRegla = Number(diasRaw);
+      if (diasRaw === "" || !Number.isInteger(diasUltimaRegla) || diasUltimaRegla < 0 || diasUltimaRegla > 999) {
+        registrarError("dias_ultima_regla", "Introduce un número entero entre 0 y 999 días.");
+      }
+
+      // V7: peso_kg
+      const pesoRaw = document.getElementById("peso_kg").value;
+      const pesoKg = normalizarDecimal(pesoRaw);
+      if (isNaN(pesoKg) || pesoKg < 30.0 || pesoKg > 200.0) {
+        registrarError("peso_kg", "Introduce un peso válido entre 30.0 y 200.0 kg.");
+      }
+
+      // V8: talla_cm (con alerta específica si se introduce en metros < 3)
+      const tallaRaw = document.getElementById("talla_cm").value.trim().replace(",", ".");
+      const tallaNum = Number(tallaRaw);
+      if (tallaRaw !== "" && !isNaN(tallaNum) && tallaNum > 0 && tallaNum < 3) {
+        registrarError("talla_cm", "Parece que has escrito tu altura en metros. Introdúcela en centímetros (por ejemplo, 165).");
+      } else if (tallaRaw === "" || !Number.isInteger(tallaNum) || tallaNum < 120 || tallaNum > 210) {
+        registrarError("talla_cm", "Introduce una talla entera entre 120 y 210 cm.");
+      }
+
+      // V9: horas_sueno
+      const suenoRaw = document.getElementById("horas_sueno").value;
+      const horasSueno = normalizarDecimal(suenoRaw);
+      if (isNaN(horasSueno) || horasSueno < 0.0 || horasSueno > 16.0) {
+        registrarError("horas_sueno", "Introduce un número de horas válido entre 0.0 y 16.0.");
+      }
+
+      // V10 - V12, V14, V16
+      const actividadFisica = obtenerRadioSeleccionado("actividad_fisica");
+      if (actividadFisica === null) registrarError("actividad_fisica", "Selecciona una opción de frecuencia de ejercicio físico.");
+
+      const controlEstres = obtenerRadioSeleccionado("control_estres");
+      if (controlEstres === null) registrarError("control_estres", "Selecciona una opción sobre control del estrés.");
+
+      const trastSaludMental = obtenerRadioSeleccionado("trast_salud_mental");
+      if (trastSaludMental === null) registrarError("trast_salud_mental", "Selecciona una opción sobre trastornos de salud mental.");
+
+      const trastMedico = obtenerRadioSeleccionado("trast_medico");
+      if (trastMedico === null) registrarError("trast_medico", "Selecciona una opción sobre trastornos médicos.");
+
+      const usoAnticonceptivo = obtenerRadioSeleccionado("uso_anticonceptivo");
+      if (usoAnticonceptivo === null) registrarError("uso_anticonceptivo", "Selecciona si utilizas algún método anticonceptivo.");
+
+      let tipoAnticonceptivo = 99;
+      if (usoAnticonceptivo === "1") {
+        const tipoAntRaw = obtenerRadioSeleccionado("tipo_anticonceptivo");
+        if (tipoAntRaw === null) {
+          registrarError("tipo_anticonceptivo", "Indica qué método anticonceptivo utilizas.");
+        } else {
+          tipoAnticonceptivo = Number(tipoAntRaw);
+        }
+      }
+
+      // V18 - V20: dismenorrea y condicionales
+      const dismenorreaRaw = obtenerRadioSeleccionado("dismenorrea");
+      if (dismenorreaRaw === null) registrarError("dismenorrea", "Indica si tienes dismenorrea.");
+
+      let dismenorreaEva = 99;
+      let dismenorreaFrec = 99;
+      if (dismenorreaRaw === "1") {
+        const evaRaw = obtenerRadioSeleccionado("dismenorrea_eva");
+        const frecRaw = obtenerRadioSeleccionado("dismenorrea_frec");
+        if (evaRaw === null) {
+          registrarError("dismenorrea_eva", "Selecciona la intensidad del dolor del 0 al 10.");
+        } else {
+          dismenorreaEva = Number(evaRaw);
+        }
+        if (frecRaw === null) {
+          registrarError("dismenorrea_frec", "Selecciona con qué frecuencia padeces dismenorrea.");
+        } else {
+          dismenorreaFrec = Number(frecRaw);
+        }
+      }
+
+      // V22 - V26
+      const sintomasLimitanRaw = obtenerRadioSeleccionado("sintomas_limitan");
+      if (sintomasLimitanRaw === null) registrarError("sintomas_limitan", "Indica si los síntomas te limitan en tus actividades diarias.");
+
+      const usoAnalgesicos = obtenerRadioSeleccionado("uso_analgesicos");
+      if (usoAnalgesicos === null) registrarError("uso_analgesicos", "Selecciona una opción sobre el uso de analgésicos.");
+
+      const psstIrritable = obtenerRadioSeleccionado("psst_irritable_hab");
+      if (psstIrritable === null) registrarError("psst_irritable_hab", "Selecciona una opción.");
+
+      const psstConcentracion = obtenerRadioSeleccionado("psst_concentracion_hab");
+      if (psstConcentracion === null) registrarError("psst_concentracion_hab", "Selecciona una opción.");
+
+      const psstInterfAcad = obtenerRadioSeleccionado("psst_interf_acad_hab");
+      if (psstInterfAcad === null) registrarError("psst_interf_acad_hab", "Selecciona una opción.");
+
+      // V27 - V40: sQ-HPF
+      const camposSqhpf = [
+        "sqhpf_lacteos_grasos",
+        "sqhpf_lacteos_azuc",
+        "sqhpf_carnes_curadas",
+        "sqhpf_prod_grasos",
+        "sqhpf_alc_ferm",
+        "sqhpf_alc_dest",
+        "sqhpf_bebidas_azuc",
+        "sqhpf_dulces",
+        "sqhpf_snacks",
+        "sqhpf_precocinados",
+        "sqhpf_cereales_ref",
+        "sqhpf_salsas",
+        "sqhpf_aditivos",
+        "sqhpf_fritos"
+      ];
+
+      const valoresSqhpf = {};
+      camposSqhpf.forEach(campo => {
+        const val = obtenerRadioSeleccionado(campo);
+        if (val === null) {
+          registrarError(campo, "Selecciona una frecuencia de consumo.");
+        } else {
+          valoresSqhpf[campo] = Number(val);
+        }
+      });
+
+      // Si hay errores de validación, desplazar hasta el primero y detener el envío
+      if (hayErrores) {
+        const primerError = document.querySelector(".con-error");
+        if (primerError) {
+          primerError.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        return;
+      }
+
+      // Comprobar que el usuario ha configurado URL y clave pública
+      const msgEnvio = document.getElementById("mensaje-envio");
+      if (SUPABASE_URL.includes("PEGA_AQUI") || SUPABASE_ANON_KEY.includes("PEGA_AQUI")) {
+        msgEnvio.textContent = "Falta configurar la conexión con Supabase: abre el archivo HTML con un editor de texto y sustituye SUPABASE_URL y SUPABASE_ANON_KEY por los datos públicos de tu proyecto.";
+        msgEnvio.classList.remove("oculto");
+        return;
+      }
+
+      // Preparar el registro con los nombres exactos de columnas de la tabla «registros»
+      const esMentalSi = trastSaludMental === "1";
+      const esMedicoSi = trastMedico === "1";
+
+      const registro = {
+        codigo: codigoParticipante,
+        fecha_respuesta: fechaRespuesta,
+        consentimiento: true,
+        edad: edad,
+        grado: Number(gradoRaw),
+        dias_ultima_regla: diasUltimaRegla,
+        peso_kg: Number(pesoKg.toFixed(1)),
+        talla_cm: tallaNum,
+        horas_sueno: Number(horasSueno.toFixed(1)),
+        actividad_fisica: Number(actividadFisica),
+        control_estres: Number(controlEstres),
+
+        trast_salud_mental: Number(trastSaludMental),
+        tipo_salud_mental_1_ansiedad: esMentalSi ? document.getElementById("tipo_salud_mental_1_ansiedad").checked : null,
+        tipo_salud_mental_2_depresion: esMentalSi ? document.getElementById("tipo_salud_mental_2_depresion").checked : null,
+        tipo_salud_mental_3_tca: esMentalSi ? document.getElementById("tipo_salud_mental_3_tca").checked : null,
+        tipo_salud_mental_4_otro: esMentalSi ? document.getElementById("tipo_salud_mental_4_otro").checked : null,
+
+        trast_medico: Number(trastMedico),
+        tipo_trast_medico_1_endometriosis: esMedicoSi ? document.getElementById("tipo_trast_medico_1_endometriosis").checked : null,
+        tipo_trast_medico_2_sop: esMedicoSi ? document.getElementById("tipo_trast_medico_2_sop").checked : null,
+        tipo_trast_medico_3_quistes_ovaricos: esMedicoSi ? document.getElementById("tipo_trast_medico_3_quistes_ovaricos").checked : null,
+        tipo_trast_medico_4_miomas: esMedicoSi ? document.getElementById("tipo_trast_medico_4_miomas").checked : null,
+        tipo_trast_medico_5_hipertension: esMedicoSi ? document.getElementById("tipo_trast_medico_5_hipertension").checked : null,
+        tipo_trast_medico_6_diabetes: esMedicoSi ? document.getElementById("tipo_trast_medico_6_diabetes").checked : null,
+        tipo_trast_medico_7_dislipemia: esMedicoSi ? document.getElementById("tipo_trast_medico_7_dislipemia").checked : null,
+        tipo_trast_medico_8_otro: esMedicoSi ? document.getElementById("tipo_trast_medico_8_otro").checked : null,
+
+        uso_anticonceptivo: Number(usoAnticonceptivo),
+        tipo_anticonceptivo: tipoAnticonceptivo,
+
+        dismenorrea: dismenorreaRaw === "1",
+        dismenorrea_eva: dismenorreaEva,
+        dismenorrea_frec: dismenorreaFrec,
+
+        sintomas_menstruales_1_mareo: document.getElementById("sintomas_menstruales_1_mareo").checked,
+        sintomas_menstruales_2_hinchazon: document.getElementById("sintomas_menstruales_2_hinchazon").checked,
+        sintomas_menstruales_3_dolor_cabeza: document.getElementById("sintomas_menstruales_3_dolor_cabeza").checked,
+        sintomas_menstruales_4_nauseas_vomito: document.getElementById("sintomas_menstruales_4_nauseas_vomito").checked,
+        sintomas_menstruales_5_deprimida: document.getElementById("sintomas_menstruales_5_deprimida").checked,
+        sintomas_menstruales_6_irritabilidad: document.getElementById("sintomas_menstruales_6_irritabilidad").checked,
+        sintomas_menstruales_7_diarrea: document.getElementById("sintomas_menstruales_7_diarrea").checked,
+        sintomas_menstruales_8_alteracion_sueno: document.getElementById("sintomas_menstruales_8_alteracion_sueno").checked,
+        sintomas_menstruales_9_cansancio_fatiga: document.getElementById("sintomas_menstruales_9_cansancio_fatiga").checked,
+        sintomas_menstruales_10_otro: document.getElementById("sintomas_menstruales_10_otro").checked,
+
+        sintomas_limitan: sintomasLimitanRaw === "1",
+        uso_analgesicos: Number(usoAnalgesicos),
+
+        psst_irritable_hab: Number(psstIrritable),
+        psst_concentracion_hab: Number(psstConcentracion),
+        psst_interf_acad_hab: Number(psstInterfAcad),
+
+        ...valoresSqhpf
+      };
+
+      // Desactivar botón para evitar dobles envíos mientras se guarda
+      const btnEnviar = document.getElementById("btn-enviar");
+      btnEnviar.disabled = true;
+      btnEnviar.textContent = "Enviando respuestas...";
+
+      try {
+        if (!window.supabase || typeof window.supabase.createClient !== "function") {
+          throw new Error("No se ha podido cargar la librería oficial de Supabase. Comprueba tu conexión a internet.");
+        }
+
+        const clienteSupabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // Inserción anónima (sin .select() porque la tabla solo permite INSERT al rol anon)
+        let { error } = await clienteSupabase.from("registros").insert([registro]);
+
+        // Si por azar el código TFM-XXXX ya existiera (error 23505), generar otro y reintentar
+        if (error && error.code === "23505") {
+          codigoParticipante = generarCodigoAleatorio();
+          registro.codigo = codigoParticipante;
+          const reintento = await clienteSupabase.from("registros").insert([registro]);
+          error = reintento.error;
+        }
+
+        if (error) {
+          throw new Error(error.message || "Error al guardar los datos en la base de datos.");
+        }
+
+        // Éxito: bloquear cualquier reenvío y mostrar pantalla de confirmación
+        formularioEnviado = true;
+        document.getElementById("codigo-confirmacion").textContent = codigoParticipante;
+        document.getElementById("pantalla-3").classList.add("oculto");
+        document.getElementById("pantalla-confirmacion").classList.remove("oculto");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+
+      } catch (err) {
+        btnEnviar.disabled = false;
+        btnEnviar.textContent = "Enviar respuestas";
+        msgEnvio.textContent = "No se han podido enviar tus respuestas (" + err.message + "). Tus datos siguen escritos en pantalla; revisa tu conexión y vuelve a intentarlo.";
+        msgEnvio.classList.remove("oculto");
+      }
+    });
+  </script>
+</body>
+</html>
